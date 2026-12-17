@@ -89,17 +89,35 @@
       feed: { kind: 'tribe', url: CHAMBER + '55944,51598', drop: /workshop|\bclass(es)?\b|\bcamps?\b|volunteer/i },
       alias: /red barn|barn beach|wenatchee river institute/i,
     },
+    'Leavenworth Summer Theater': {
+      geo: [47.61401, -120.66842],
+      type: 'arts',
+      cssVar: '--v-lst',
+      color: '#86eac8',
+      url: 'https://leavenworthsummertheater.org/tickets',
+      alias: /leavenworth summer theat|ski hill amphitheat/i,
+    },
+    'Town Toyota Center': {
+      geo: [47.44233, -120.32172],
+      capacity: 4300,
+      type: 'concert',
+      area: 'town',
+      cssVar: '--v-ttc',
+      color: '#c8ea86',
+      url: 'https://towntoyotacenter.com/',
+      alias: /town toyota cent/i,
+    },
   };
 
   var FEEDS = [];
 
-  var DEFAULT_ON = ['Front Street Park', 'Leavenworth Festhalle', 'Icicle Creek Center for the Arts', 'Red Barn'];
+  var DEFAULT_ON = ['Front Street Park', 'Leavenworth Festhalle', 'Icicle Creek Center for the Arts', 'Red Barn', 'Leavenworth Summer Theater', 'Town Toyota Center'];
   var DEFAULT_OFF = [];
   var PREFS_KNOWN_FROM = null;
 
   var TYPES = [
-    { key: 'concert', label: 'Concerts', title: 'Live music — the gazebo, the Festhalle, the Snowy Owl Theater' },
-    { key: 'arts', label: 'Arts & Theater', title: 'Icicle Creek Center for the Arts — concerts, opera on screen, talks, theatre' },
+    { key: 'concert', label: 'Concerts', title: 'Live music — the gazebo, the Festhalle, the Snowy Owl Theater — and the arena in Wenatchee' },
+    { key: 'arts', label: 'Arts & Theater', title: 'Icicle Creek Center for the Arts — concerts, opera on screen, talks, theatre — and the Leavenworth Summer Theater musicals at Ski Hill' },
     { key: 'community', label: 'Community', title: 'The festivals in Front Street Park — Village of Lights, Maifest, Oktoberfest — and the Red Barn talks' },
   ];
   var MOVIE_VENUE = null;
@@ -110,11 +128,12 @@
     ['badge', 'concert'], ['badge', 'arts'], ['badge', 'community'],
     ['team', 'wild'], ['team', 'seahawks'], ['team', 'mariners'], ['team', 'kraken'], ['team', 'storm'], ['team', 'reign'], ['team', 'sounders'],
     ['cap', 'stadium'], ['cap', 'arena'], ['cap', 'hall'], ['cap', 'room'],
+    ['venue', 'Leavenworth Summer Theater'], ['venue', 'Town Toyota Center'],
   ];
 
   var WORDS = {
     teamCity: 'Seattle',
-    presetDefault: 'Every venue — Front Street Park, the Festhalle, Icicle Creek Center for the Arts and the Red Barn — every team and type',
+    presetDefault: 'Every venue — Front Street Park, the Festhalle, Icicle Creek Center for the Arts, the Red Barn, the Summer Theater at Ski Hill and Town Toyota Center in Wenatchee — every team and type',
     presetCrowds: 'The events that fill the village: the festivals in Front Street Park — Village of Lights, Maifest, Oktoberfest',
     phrases: { all: 'Showing everything.', none: 'Showing nothing yet — open Filter and pick some venues.', crowds: 'Showing the festivals that fill the village.' },
   };
@@ -127,13 +146,13 @@
     tz: 'America/Los_Angeles', tzName: 'Pacific',
     state: 'Washington', stateOutline: null,
     ics: { name: 'Leavenworth Events', short: 'Leavenworth Events', teams: 'The Wenatchee Wild and the Seattle clubs — every season', prodid: '-//here.events//leavenworth-events//EN', uidDomain: 'fosdal.net',
-      desc: 'Upcoming events in Leavenworth\, WA — Front Street Park\, the Leavenworth Festhalle\, Icicle Creek Center for the Arts and the Red Barn' },
+      desc: 'Upcoming events in Leavenworth\, WA — Front Street Park\, the Leavenworth Festhalle\, Icicle Creek Center for the Arts\, the Red Barn\, the Leavenworth Summer Theater and Town Toyota Center in Wenatchee' },
     teams: TEAMS,
     map: {
       kind: 'urban',
       boundary: { osm: 237799 },
-      bbox: [47.54, -120.705, 47.615, -120.63],
-      home: [47.545, -120.7, 47.605, -120.645],
+      bbox: [47.43, -120.705, 47.625, -120.31],
+      home: [47.545, -120.7, 47.62, -120.645],
       roads: ['motorway', 'trunk', 'primary', 'secondary'],
       tolerance: 0.4,
       labels: [
@@ -150,6 +169,7 @@
     types: TYPES,
     movieVenue: MOVIE_VENUE,
     groundsVenue: null,
+    defaultPreset: 'all',
     codeLength: CODE_LENGTH,
     registry: REGISTRY,
     words: WORDS,

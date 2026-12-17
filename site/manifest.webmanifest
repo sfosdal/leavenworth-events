@@ -1,7 +1,7 @@
 {
   "name": "Leavenworth Events",
   "short_name": "Leavenworth Events",
-  "description": "What's on in Leavenworth \u2014 Front Street Park, the Leavenworth Festhalle, Icicle Creek Center for the Arts and the Red Barn, with the Wenatchee Wild and the Seattle clubs.",
+  "description": "What's on in Leavenworth \u2014 Front Street Park, the Leavenworth Festhalle, Icicle Creek Center for the Arts, the Red Barn and the Leavenworth Summer Theater, Town Toyota Center in Wenatchee, with the Wenatchee Wild and the Seattle clubs.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

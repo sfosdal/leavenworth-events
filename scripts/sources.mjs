@@ -242,3 +242,56 @@ export function millCreekTime(html) {
   const main = text.slice(Math.max(0, text.search(/event-detail|field--name-field-date|\d{1,2}(?::\d{2})?\s*[ap]\.?m\.?/i)));
   return civicTime(/\d{1,2}(?::\d{2})?\s*[ap]\.?m\.?/i.exec(main)?.[0]);
 }
+
+const MON3 = { jan: '01', feb: '02', mar: '03', apr: '04', may: '05', jun: '06', jul: '07', aug: '08', sep: '09', oct: '10', nov: '11', dec: '12' };
+function clock24(h, m, ap) {
+  let hh = Number(h) % 12;
+  if (/p/i.test(ap)) hh += 12;
+  return `${String(hh).padStart(2, '0')}:${m}:00`;
+}
+function plain(s) { return decodeEntities(String(s).replace(/<[^>]+>/g, ' ')).replace(/[\u200b-\u200d\ufeff]/g, '').replace(/\s+/g, ' ').trim(); }
+
+export function parseShowpassPanel(html, { panel = 'all', venue, base }) {
+  const t = String(html);
+  const i = t.indexOf(`ttc-event-panel--${panel}`);
+  if (i < 0) return { rows: [], more: false };
+  const j = t.indexOf('ttc-event-panel ttc-event-panel--', i + 30);
+  const seg = t.slice(i, j > 0 ? j : t.length);
+  const rows = [];
+  for (const card of seg.split('showpass-event-card').slice(1)) {
+    const tm = /class="showpass-event-title">\s*<h3>\s*<a\s+href="([^"]+)"[^>]*>([^<]+)<\/a>/.exec(card);
+    const wm = /(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun) ([A-Z][a-z]{2}) (\d{2}), (\d{4}) (\d{1,2}):(\d{2}) ([AP]M)/.exec(plain(card));
+    if (!tm || !wm) continue;
+    const mo = MON3[wm[1].toLowerCase()];
+    if (!mo) continue;
+    rows.push({ venue, title: plain(tm[2]), date: `${wm[3]}-${mo}-${wm[2]}`, time: clock24(wm[4], wm[5], wm[6]), url: new URL(tm[1], base).href });
+  }
+  const next = /page_number=(\d+)/g;
+  const cur = /<li class="current">(\d+)<\/li>/.exec(seg);
+  let more = false;
+  for (const m of seg.matchAll(next)) if (cur && Number(m[1]) > Number(cur[1])) more = true;
+  return { rows, more };
+}
+
+export function parseSeasonDates(html, { venue, base }) {
+  const t = String(html);
+  const ym = /(\d{4}) summer season/i.exec(plain(t));
+  const cm = /Performances\s*\(\s*(?:<[^>]+>)*\s*(\d{1,2}):(\d{2})\s*([ap])\.?m/i.exec(t);
+  if (!ym || !cm) return [];
+  const year = ym[1], time = clock24(cm[1], cm[2], cm[3]);
+  const k = t.search(/Performances\s*\(/i);
+  const block = t.slice(k, t.indexOf('</ul>', k) + 5);
+  const rows = [];
+  for (const li of block.split(/<li[^>]*>/).slice(1)) {
+    const am = /<a href="([^"]+)"[^>]*>([\s\S]*?)<\/a>\s*:?([\s\S]*)/.exec(li);
+    if (!am) continue;
+    const title = plain(am[2]);
+    let month = '';
+    for (const tok of plain(am[3]).replace(/^:\s*/, '').split(/[\s,;]+/)) {
+      const mw = /^([A-Za-z]{3,})\.?$/.exec(tok);
+      if (mw) { month = MON3[mw[1].slice(0, 3).toLowerCase()] || month; continue; }
+      if (/^\d{1,2}$/.test(tok) && month) rows.push({ venue, title, date: `${year}-${month}-${tok.padStart(2, '0')}`, time, url: new URL(am[1], base).href });
+    }
+  }
+  return rows;
+}

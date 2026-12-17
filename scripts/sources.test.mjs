@@ -207,3 +207,33 @@ test('parseSquarespaceEvents pins a room\'s own calendar to its row when asked',
   assert.equal(parseSquarespaceEvents(data, { base: 'https://www.scuttlebuttbrewing.com', venue: 'Scuttlebutt Brewing' })[0].venue, 'Scuttlebutt Brewing');
   assert.equal(parseSquarespaceEvents(data, { base: 'https://www.scuttlebuttbrewing.com' })[0].venue, 'Taproom');
 });
+
+test('parseShowpassPanel reads the all-events panel and sees a next page', async () => {
+  const { parseShowpassPanel } = await import('./sources.mjs');
+  const html = '<div class="ttc-event-panel ttc-event-panel--ttc"><div class="showpass-event-card"><div class="showpass-event-title"><h3><a href="/event-detail/?slug=x">Skip Me</a></h3></div> Mon Jan 04, 2027 1:00 PM</div></div>'
+    + '<div class="ttc-event-panel ttc-event-panel--all"><div class="showpass-event-card"><div class="showpass-event-title">\n <h3><a\n href="/event-detail/?slug=the-harlem-globetrotters">Harlem Globetrotters</a>\n</h3></div><span>Thu Jan 28, 2027</span> <span>7:00 PM - 10:00 PM PST</span></div>'
+    + '<div class="showpass-event-card"><div class="showpass-event-title"><h3><a href="/event-detail/?slug=w1">Wenatchee Wild vs Spokane Chiefs</a></h3></div>Fri Dec 18, 2026 12:30 AM</div>'
+    + '<ul class="showpass-pagination"><li class="current">1</li><li><a href="/?page_number=2&">2</a></li></ul></div>'
+    + '<div class="ttc-event-panel ttc-event-panel--wild"></div>';
+  const { rows, more } = parseShowpassPanel(html, { venue: 'Town Toyota Center', base: 'https://towntoyotacenter.com/' });
+  assert.equal(more, true);
+  assert.deepEqual(rows, [
+    { venue: 'Town Toyota Center', title: 'Harlem Globetrotters', date: '2027-01-28', time: '19:00:00', url: 'https://towntoyotacenter.com/event-detail/?slug=the-harlem-globetrotters' },
+    { venue: 'Town Toyota Center', title: 'Wenatchee Wild vs Spokane Chiefs', date: '2026-12-18', time: '00:30:00', url: 'https://towntoyotacenter.com/event-detail/?slug=w1' },
+  ]);
+  assert.equal(parseShowpassPanel('<div class="ttc-event-panel ttc-event-panel--all"><ul><li class="current">2</li><li><a href="/?page_number=1&">1</a></li></ul></div>', { venue: 'T', base: 'https://x.org/' }).more, false);
+});
+
+test('parseSeasonDates turns the Tickets page list into one row a performance', async () => {
+  const { parseSeasonDates } = await import('./sources.mjs');
+  const html = '<p>2027 summer season ticketing:</p><ul><li><p>Performances (<strong>7:30 pm</strong>):</p><ul><li><p><a href="/les-mis"><strong><em>Les Miserables</em></strong></a>: July 30; &#8205; &#8205;Aug. 2, 5</p></li><li><p><a href="/oklahoma"><strong>Rodgers and Hammerstein&#39;s Oklahoma!</strong></a>: July 31; August 3</p></li></ul></li></ul>';
+  const rows = parseSeasonDates(html, { venue: 'Leavenworth Summer Theater', base: 'https://leavenworthsummertheater.org/' });
+  assert.deepEqual(rows.map((r) => `${r.title}|${r.date}|${r.time}|${r.url}`), [
+    'Les Miserables|2027-07-30|19:30:00|https://leavenworthsummertheater.org/les-mis',
+    'Les Miserables|2027-08-02|19:30:00|https://leavenworthsummertheater.org/les-mis',
+    'Les Miserables|2027-08-05|19:30:00|https://leavenworthsummertheater.org/les-mis',
+    "Rodgers and Hammerstein's Oklahoma!|2027-07-31|19:30:00|https://leavenworthsummertheater.org/oklahoma",
+    "Rodgers and Hammerstein's Oklahoma!|2027-08-03|19:30:00|https://leavenworthsummertheater.org/oklahoma",
+  ]);
+  assert.deepEqual(parseSeasonDates('<p>nothing posted</p>', { venue: 'X', base: 'https://x.org/' }), []);
+});
