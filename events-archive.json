@@ -1,3 +1,27 @@
 {
- "events": []
+ "events": [
+  {
+   "venue": "Front Street Park",
+   "title": "Live Holiday Music @ the Gazebo",
+   "date": "2026-12-18",
+   "time": "16:00",
+   "url": "https://leavenworth.org/christmastown",
+   "type": "concert"
+  },
+  {
+   "venue": "Icicle Creek Center for the Arts",
+   "title": "Magical Strings: Celtic Yuletide",
+   "date": "2026-12-18",
+   "time": "19:00",
+   "url": "https://icicle.my.salesforce-sites.com/ticket/#/events/a0SPH00000KKGmf2AH",
+   "type": "arts"
+  },
+  {
+   "venue": "Town Toyota Center",
+   "title": "Wenatchee Wild vs Spokane Chiefs",
+   "date": "2026-12-18",
+   "time": "19:00:00",
+   "url": "https://towntoyotacenter.com/event-detail/?slug=wenatchee-wild-2026-2027-seaso-26-12-29-18-8117"
+  }
+ ]
 }
